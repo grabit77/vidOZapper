@@ -743,34 +743,6 @@ python web.py --port 8766
 
 ---
 
-## Mettere il progetto su GitHub
-
-Il repository deve contenere solo codice e documentazione. Video, output,
-anteprime, archivi e binari di FFglitch sono già esclusi da `.gitignore`.
-
-```bash
-cd vidOZapper
-
-git init
-git add .
-git status
-git commit -m "Initial commit: vidOZapper"
-git branch -M main
-
-# crea prima un repository vuoto su github.com, poi:
-git remote add origin https://github.com/TUO-UTENTE/vidOZapper.git
-git push -u origin main
-```
-
-Se il repository esiste già e vuoi usare SSH:
-
-```bash
-git remote add origin git@github.com:TUO-UTENTE/vidOZapper.git
-git push -u origin main
-```
-
----
-
 ## Note
 
 - FFglitch è un progetto di Ramiro Polla: <https://ffglitch.org/> —
