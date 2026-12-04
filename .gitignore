@@ -1,0 +1,58 @@
+# Video, audio e archivi: restano sul computer
+*.mp4
+*.mkv
+*.webm
+*.mov
+*.avi
+*.m4v
+*.ogv
+*.ogg
+*.mpg
+*.mpeg
+*.ts
+*.flv
+*.wmv
+*.wav
+*.mp3
+*.7z
+*.zip
+*.rar
+
+# Anteprime generate e log
+zapping_pozzo_tube_anteprima.png
+*.log
+
+# Cartelle sorgente usate per le prove locali
+in/
+videos/
+
+# Binari di FFglitch: vengono scaricati automaticamente al primo uso
+tools/ffglitch/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# File temporanei
+tmp_render/
+temp/
+tmp/
+
+# Editor e sistema operativo
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Vecchie copie di lavoro, tenute solo in locale
+bho_main.py
+old_main.py
+old_old_main.py

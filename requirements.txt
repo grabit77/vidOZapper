@@ -1,0 +1,6 @@
+# Necessari per il rendering dell'effetto tunnel e per l'interfaccia web.
+numpy>=1.24
+opencv-python>=4.8
+
+# Opzionale: serve solo per estrarre l'archivio FFglitch su Linux arm64.
+# py7zr>=0.20

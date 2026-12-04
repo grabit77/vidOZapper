@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>zapping pozzo</title>
+<meta name="description" content="Pannello locale per creare video zapping con zapping_pozzo.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312140f'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23d6ff4a' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='12' fill='none' stroke='%23d6ff4a' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='3.5' fill='%23d6ff4a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<div class="page">
+
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+      <div>
+        <h1>zapping <em>pozzo</em></h1>
+        <p data-i18n="app_tagline">Trasforma una cartella di video in un unico viaggio allucinato.</p>
+      </div>
+    </div>
+    <div class="top-tools">
+      <div class="lang" role="group" aria-label="Lingua / Language">
+        <button type="button" data-lang="it" class="active" aria-pressed="true">IT</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <div id="status" class="status" data-state="idle" aria-live="polite">in attesa</div>
+    </div>
+  </header>
+
+  <div id="alerts" class="alerts" aria-live="assertive"></div>
+
+  <main class="layout">
+    <form id="form" autocomplete="off">
+
+      <section class="card">
+        <div class="step-head">
+          <span class="step-no">1</span>
+          <div>
+            <h2 data-i18n="step1_title">Scegli i video</h2>
+            <p class="hint" data-i18n="step1_hint">Indica la cartella che contiene i filmati e dove vuoi salvare il risultato.</p>
+          </div>
+        </div>
+        <div class="fields">
+          <label class="field wide">
+            <span class="label" data-i18n="label_input">Cartella con i video</span>
+            <input name="input_dir" required spellcheck="false" value="__DEFAULT_INPUT__" data-i18n-placeholder="input_placeholder" placeholder="es. C:\video\sorgenti">
+          </label>
+          <label class="field wide">
+            <span class="label" data-i18n="label_output">Dove salvare il video</span>
+            <input name="output" required spellcheck="false" value="__DEFAULT_OUTPUT__" placeholder="zapping_pozzo.mp4">
+            <small class="help" data-i18n="output_hint">Il file verrà creato in questa posizione. Se esiste già, verrà sostituito.</small>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="step-head">
+          <span class="step-no">2</span>
+          <div>
+            <h2 data-i18n="step2_title">Scegli l'effetto</h2>
+            <p class="hint" data-i18n="step2_hint">Non serve sapere come funziona: scegli solo la sensazione che vuoi ottenere.</p>
+          </div>
+        </div>
+        <div class="effect-grid" role="radiogroup" aria-label="Effetto" data-i18n-aria="effect_group_aria">
+          <label class="effect" data-effect-card="tube">
+            <input type="radio" name="effect" value="tube" checked>
+            <span class="effect-art" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4">
+                <circle cx="24" cy="24" r="18" opacity=".35"/>
+                <circle cx="24" cy="24" r="12" opacity=".65"/>
+                <circle cx="24" cy="24" r="6"/>
+                <circle cx="24" cy="24" r="1.6" fill="currentColor" stroke="none"/>
+              </svg>
+            </span>
+            <span class="effect-copy">
+              <strong data-i18n="effect_tube">Tunnel di video</strong>
+              <small data-i18n="effect_tube_desc">I filmati diventano le pareti di un tunnel e la camera ci cade dentro.</small>
+            </span>
+            <span class="effect-pick" aria-hidden="true"></span>
+          </label>
+
+          <label class="effect" data-effect-card="morph">
+            <input type="radio" name="effect" value="morph">
+            <span class="effect-art" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4">
+                <circle cx="24" cy="24" r="16" opacity=".3"/>
+                <circle cx="24" cy="24" r="10" opacity=".6"/>
+                <path d="M24 8v8M24 32v8M8 24h8M32 24h8" opacity=".8"/>
+              </svg>
+            </span>
+            <span class="effect-copy">
+              <strong data-i18n="effect_morph">Caduta morbida</strong>
+              <small data-i18n="effect_morph_desc">Le scene si sciolgono l'una nell'altra con dissolvenze e zoom puliti.</small>
+            </span>
+            <span class="effect-pick" aria-hidden="true"></span>
+          </label>
+
+          <label class="effect" data-effect-card="glitch">
+            <input type="radio" name="effect" value="glitch">
+            <span class="effect-art" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4">
+                <path d="M7 14h12l4 5h18M7 24h20l4-5h10M7 34h10l4-5h20"/>
+                <path d="M15 8v8M33 32v8" opacity=".55"/>
+              </svg>
+            </span>
+            <span class="effect-copy">
+              <strong data-i18n="effect_glitch">Scioglimento</strong>
+              <small data-i18n="effect_glitch_desc">I canali si deformano e colano uno dentro l'altro, effetto datamosh.</small>
+            </span>
+            <span class="effect-pick" aria-hidden="true"></span>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="step-head">
+          <span class="step-no">3</span>
+          <div>
+            <h2 data-i18n="step3_title">Durata e ritmo</h2>
+            <p class="hint" data-i18n="step3_hint">Scegli quanto deve durare il video e quanto veloce deve scorrere.</p>
+          </div>
+        </div>
+        <div class="fields">
+          <div class="field">
+            <label class="label" for="duration_min" data-i18n="label_duration">Quanto deve durare</label>
+            <div class="input-unit">
+              <input id="duration_min" name="duration_min" type="number" min="0.1" max="180" step="0.5" value="2" required>
+              <span data-i18n="unit_minutes">minuti</span>
+            </div>
+          </div>
+          <label class="field">
+            <span class="label" data-i18n="label_pace">Ritmo</span>
+            <select name="pace">
+              <option value="slow" data-i18n="pace_slow">Lento e ipnotico</option>
+              <option value="normal" selected data-i18n="pace_normal">Equilibrato</option>
+              <option value="fast" data-i18n="pace_fast">Veloce e caotico</option>
+            </select>
+          </label>
+        </div>
+        <div class="chips">
+          <span data-i18n="chips_label">Scorciatoie:</span>
+          <button type="button" data-min="0.5">30 s</button>
+          <button type="button" data-min="1">1 min</button>
+          <button type="button" data-min="3">3 min</button>
+          <button type="button" data-min="10">10 min</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="step-head">
+          <span class="step-no">4</span>
+          <div>
+            <h2 data-i18n="step4_title">Qualità e audio</h2>
+            <p class="hint" data-i18n="step4_hint">Più qualità significa un video più nitido, ma anche più tempo per crearlo.</p>
+          </div>
+        </div>
+        <div class="fields">
+          <label class="field">
+            <span class="label" data-i18n="label_quality">Qualità</span>
+            <select name="quality">
+              <option value="draft" data-i18n="quality_draft">Bozza veloce (640p)</option>
+              <option value="normal" selected data-i18n="quality_normal">Buona (720p)</option>
+              <option value="high" data-i18n="quality_high">Alta (1080p, più lenta)</option>
+            </select>
+          </label>
+          <label class="switch">
+            <input type="checkbox" name="audio" checked>
+            <span class="switch-ui" aria-hidden="true"></span>
+            <span class="switch-copy">
+              <strong data-i18n="label_audio">Includi l'audio</strong>
+              <small data-i18n="audio_hint">Mescola i suoni originali dei video.</small>
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <details class="card extras">
+        <summary>
+          <span data-i18n="extras_summary">Impostazioni extra</span>
+          <span class="chevron" aria-hidden="true"></span>
+        </summary>
+        <div class="extras-body">
+          <p class="hint" data-i18n="extras_hint">Sono opzionali: se non tocchi niente, il programma sceglie valori sensati.</p>
+          <div class="fields">
+            <label class="field">
+              <span class="label" data-i18n="label_direction">Direzione</span>
+              <select name="direction">
+                <option value="forward" selected data-i18n="direction_forward">Scendi nel tunnel</option>
+                <option value="backward" data-i18n="direction_backward">Risali verso l'uscita</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="label" data-i18n="label_seed">Stesso risultato ogni volta</span>
+              <input name="seed" type="number" step="1" placeholder="numero opzionale">
+              <small class="help" data-i18n="seed_hint">Lascia vuoto per un montaggio casuale. Lo stesso numero ripete lo stesso montaggio.</small>
+            </label>
+
+            <label class="field effect-only" data-effect-block="tube">
+              <span class="label" data-i18n="label_motion">Movimento della camera</span>
+              <select name="motion">
+                <option value="calm" data-i18n="motion_calm">Tranquillo</option>
+                <option value="normal" selected data-i18n="motion_normal">Equilibrato</option>
+                <option value="lively" data-i18n="motion_lively">Molto movimentato</option>
+              </select>
+            </label>
+            <label class="field effect-only" data-effect-block="tube">
+              <span class="label" data-i18n="label_depth">Profondità del tunnel</span>
+              <select name="depth">
+                <option value="short" data-i18n="depth_short">Corto</option>
+                <option value="normal" selected data-i18n="depth_normal">Normale</option>
+                <option value="deep" data-i18n="depth_deep">Profondo</option>
+              </select>
+            </label>
+
+            <label class="field effect-only" data-effect-block="glitch">
+              <span class="label" data-i18n="label_strength">Forza dello scioglimento</span>
+              <select name="strength">
+                <option value="light" data-i18n="strength_light">Leggero</option>
+                <option value="normal" selected data-i18n="strength_normal">Normale</option>
+                <option value="strong" data-i18n="strength_strong">Estremo</option>
+              </select>
+            </label>
+
+            <label class="field effect-only" data-effect-block="morph">
+              <span class="label" data-i18n="label_zoom">Quanto zoom</span>
+              <select name="zoom_amount">
+                <option value="soft" data-i18n="zoom_soft">Poco</option>
+                <option value="normal" selected data-i18n="zoom_normal">Normale</option>
+                <option value="strong" data-i18n="zoom_strong">Molto</option>
+              </select>
+            </label>
+
+            <label class="switch wide">
+              <input type="checkbox" name="preview">
+              <span class="switch-ui" aria-hidden="true"></span>
+              <span class="switch-copy">
+                <strong data-i18n="label_preview">Solo prova</strong>
+                <small data-i18n="preview_hint">Controlla che i file siano leggibili senza creare il video.</small>
+              </span>
+            </label>
+          </div>
+        </div>
+      </details>
+
+      <section class="card legend">
+        <div class="step-head">
+          <span class="step-no">?</span>
+          <div>
+            <h2 data-i18n="legend_title">Legenda</h2>
+            <p class="hint" data-i18n="legend_hint">Cosa significano davvero i controlli, senza parole tecniche.</p>
+          </div>
+        </div>
+        <dl class="legend-grid">
+          <div><dt data-i18n="legend_input">Cartella dei video</dt><dd data-i18n="legend_input_desc">La cartella sul tuo computer dove hai messo i filmati di partenza.</dd></div>
+          <div><dt data-i18n="legend_effect">Effetto</dt><dd data-i18n="legend_effect_desc">Cosa succede alle immagini: tunnel, dissolvenza o scioglimento.</dd></div>
+          <div><dt data-i18n="legend_duration">Durata</dt><dd data-i18n="legend_duration_desc">Quanto sarà lungo il video finale, espresso in minuti.</dd></div>
+          <div><dt data-i18n="legend_pace">Ritmo</dt><dd data-i18n="legend_pace_desc">Quanto in fretta cambiano le scene e quanto veloce scorre la caduta.</dd></div>
+          <div><dt data-i18n="legend_quality">Qualità</dt><dd data-i18n="legend_quality_desc">Più alta = immagini più nitide, ma il computer ci mette più tempo.</dd></div>
+          <div><dt data-i18n="legend_audio">Audio</dt><dd data-i18n="legend_audio_desc">Prende i suoni originali e li mescola insieme al video.</dd></div>
+          <div><dt data-i18n="legend_direction">Direzione</dt><dd data-i18n="legend_direction_desc">Scendere nel tunnel oppure risalire verso l'uscita.</dd></div>
+          <div><dt data-i18n="legend_seed">Stesso risultato</dt><dd data-i18n="legend_seed_desc">Un numero qualsiasi ripete sempre lo stesso montaggio. Vuoto = casuale.</dd></div>
+          <div><dt data-i18n="legend_preview">Solo prova</dt><dd data-i18n="legend_preview_desc">Controlla i file e i comandi senza creare nessun video.</dd></div>
+          <div><dt data-i18n="legend_local">Tutto in locale</dt><dd data-i18n="legend_local_desc">I video non vengono caricati online: il browser parla solo con questo computer.</dd></div>
+        </dl>
+      </section>
+
+      <div class="actions">
+        <button class="btn primary" id="start" type="submit">
+          <span data-i18n="actions_start">Crea il video</span>
+        </button>
+        <button class="btn ghost" id="stop" type="button" disabled>
+          <span data-i18n="actions_stop">Ferma</span>
+        </button>
+      </div>
+      <p class="actions-hint" data-i18n="actions_hint">Il video viene creato sul computer. Puoi seguire l'avanzamento nel pannello a destra.</p>
+    </form>
+
+    <aside class="side">
+      <section class="card log-card">
+        <div class="card-head">
+          <h2 data-i18n="log_title">Attività</h2>
+          <span class="live-dot" aria-hidden="true"></span>
+        </div>
+        <p class="hint small" data-i18n="log_hint">Qui vedi cosa sta facendo il programma. I messaggi tecnici possono restare in italiano.</p>
+        <pre id="log" aria-live="polite"></pre>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <span data-i18n="footer_note">zapping_pozzo è un progetto locale: niente account, niente upload, niente cloud.</span>
+    <span>zapping_pozzo</span>
+  </footer>
+</div>
+</body>
+</html>
