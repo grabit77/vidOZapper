@@ -20,7 +20,7 @@ from typing import Optional, Sequence
 
 
 def log(msg: str) -> None:
-    print(f"[zapping] {msg}", flush=True)
+    print(f"[vidOZapper] {msg}", flush=True)
 
 
 def _write_all(stream, data: bytes) -> None:

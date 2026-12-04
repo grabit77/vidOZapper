@@ -1,6 +1,6 @@
 const I18N = {
   it: {
-    app_title: "zapping pozzo",
+    app_title: "vidOZapper",
     app_tagline: "Trasforma una cartella di video in un unico viaggio allucinato.",
 
     status_idle: "in attesa",
@@ -103,7 +103,7 @@ const I18N = {
     log_title: "Attività",
     log_hint: "Qui vedi cosa sta facendo il programma. I messaggi tecnici possono restare in italiano.",
 
-    footer_note: "zapping_pozzo è un progetto locale: niente account, niente upload, niente cloud.",
+    footer_note: "vidOZapper è un progetto locale: niente account, niente upload, niente cloud.",
 
     problem_server: "Server non raggiungibile",
     problem_server_detail: "Il pannello web non risponde. Rilancia python web.py e ricarica la pagina.",
@@ -134,7 +134,7 @@ const I18N = {
     start_failed: "Non è stato possibile avviare il render.",
   },
   en: {
-    app_title: "zapping pozzo",
+    app_title: "vidOZapper",
     app_tagline: "Turn a folder of videos into one long, hallucinated trip.",
 
     status_idle: "ready",
@@ -237,7 +237,7 @@ const I18N = {
     log_title: "Activity",
     log_hint: "See what the program is doing. Technical messages may stay in Italian.",
 
-    footer_note: "zapping_pozzo is a local project: no account, no upload, no cloud.",
+    footer_note: "vidOZapper is a local project: no account, no upload, no cloud.",
 
     problem_server: "Server unreachable",
     problem_server_detail: "The web panel is not responding. Run python web.py again and reload the page.",
@@ -277,9 +277,9 @@ const ERROR_KEYS = new Set([
 ]);
 
 const OUTPUT_NAMES = {
-  tube: "zapping_pozzo_tube.mp4",
-  morph: "zapping_pozzo_morph.mp4",
-  glitch: "zapping_pozzo_glitch.mp4",
+  tube: "vidOZapper_tube.mp4",
+  morph: "vidOZapper_morph.mp4",
+  glitch: "vidOZapper_glitch.mp4",
 };
 
 const form = document.getElementById("form");
@@ -291,7 +291,7 @@ const stop = document.getElementById("stop");
 const durationEl = document.getElementById("duration_min");
 const outputEl = form.elements.namedItem("output");
 
-let lang = localStorage.getItem("zapping_pozzo_lang");
+let lang = localStorage.getItem("vidOZapper_lang");
 if (lang !== "it" && lang !== "en") {
   lang = (navigator.language || "it").toLowerCase().startsWith("en") ? "en" : "it";
 }
@@ -315,7 +315,7 @@ function t(key, vars) {
 
 function applyLang(next) {
   lang = next;
-  localStorage.setItem("zapping_pozzo_lang", lang);
+  localStorage.setItem("vidOZapper_lang", lang);
   document.documentElement.lang = lang;
   document.title = t("app_title");
 
@@ -412,7 +412,7 @@ function syncEffect() {
     block.classList.toggle("is-hidden", block.dataset.effectBlock !== effect);
   }
   if (autoOutput) {
-    outputEl.value = OUTPUT_NAMES[effect] || "zapping_pozzo.mp4";
+    outputEl.value = OUTPUT_NAMES[effect] || "vidOZapper.mp4";
   }
 }
 

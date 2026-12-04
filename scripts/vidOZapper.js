@@ -1,4 +1,4 @@
-// zapping_pozzo.js -- script per FFglitch / ffedit
+// vidOZapper.js -- script per FFglitch / ffedit
 //
 // Trasforma i motion vector FORWARD di ogni frame in un flusso radiale
 // che parte dal centro (punto di fuga) e spinge i macroblocchi verso
@@ -87,7 +87,7 @@ export function setup(args) {
   if (cfg.reset_every < 0) cfg.reset_every = 0;
   cfg.mix = clamp(cfg.mix, 0, 1);
 
-  print("[zapping_pozzo] radial=" + cfg.radial +
+  print("[vidOZapper] radial=" + cfg.radial +
         " drift=" + cfg.drift +
         " mix=" + cfg.mix +
         " direction=" + cfg.direction +

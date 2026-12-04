@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-zapping_pozzo -- genera un video "zapping nel pozzo infinito" con FFglitch.
+vidOZapper -- genera un video "zapping nel pozzo infinito" con FFglitch.
 
 Pipeline (default, effetto glitch):
   1. sceglie N segmenti casuali dai video in --input-dir;
   2. li normalizza (stessa risoluzione / fps / pixel format);
   3. li concatena e li ricodifica in un unico GOP MPEG-4/MPEG-2
      (un solo I-frame iniziale, solo P-frame, motion vector forzati);
-  4. applica scripts/zapping_pozzo.js con ffedit per deformare i motion
+  4. applica scripts/vidOZapper.js con ffedit per deformare i motion
      vector forward in un flusso radiale dal punto di fuga;
   5. esporta un MP4 H.264 (libx264, yuv420p) con audio opzionale.
 
@@ -21,7 +21,7 @@ con i canali avvolti sulle pareti e la camera che cade lungo l'asse.
 
 Uso tipico:
   python main.py --input-dir ./videos --min-sec 20 --max-sec 40 \
-      --output zapping_pozzo.mp4
+      --output vidOZapper.mp4
 
 Solo standard library (Python 3.9+). FFglitch viene scaricato in
 tools/ffglitch se non viene trovato nel PATH.
@@ -57,7 +57,7 @@ FFGLITCH_BASE = "https://ffglitch.org/pub/bin"
 
 PROJECT_DIR = Path(__file__).resolve().parent
 LOCAL_TOOLS = PROJECT_DIR / "tools" / "ffglitch"
-SCRIPT_JS = PROJECT_DIR / "scripts" / "zapping_pozzo.js"
+SCRIPT_JS = PROJECT_DIR / "scripts" / "vidOZapper.js"
 
 VIDEO_EXTS = {
     ".mp4", ".m4v", ".mkv", ".webm", ".mov", ".avi", ".ts", ".m2ts",
@@ -83,7 +83,7 @@ for _stream in (sys.stdout, sys.stderr):
 # ---------------------------------------------------------------------------
 
 def log(msg: str) -> None:
-    print(f"[zapping] {msg}", flush=True)
+    print(f"[vidOZapper] {msg}", flush=True)
 
 
 def die(msg: str, code: int = 1) -> "None":
@@ -188,7 +188,7 @@ def find_in_tree(root: Path, name: str) -> Optional[Path]:
 def download_file(url: str, dest: Path) -> None:
     dest.parent.mkdir(parents=True, exist_ok=True)
     req = urllib.request.Request(
-        url, headers={"User-Agent": f"zapping-pozzo/{FFGLITCH_VERSION}"}
+        url, headers={"User-Agent": f"vidOZapper/{FFGLITCH_VERSION}"}
     )
     log(f"scarico {url}")
     with urllib.request.urlopen(req, timeout=120) as response, \
@@ -1222,7 +1222,7 @@ def print_output_summary(output: Path, ffprobe: Path) -> None:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="zapping_pozzo",
+        prog="vidOZapper",
         description=(
             "Genera un video 'zapping nel pozzo infinito': segmenti casuali "
             "concatenati. Con --effect glitch usa un unico flusso P-frame e "
@@ -1234,11 +1234,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     parser.add_argument("--version", action="version",
-                        version=f"zapping_pozzo (FFglitch {FFGLITCH_VERSION})")
+                        version=f"vidOZapper (FFglitch {FFGLITCH_VERSION})")
     parser.add_argument("--input-dir", type=Path, required=True,
                         help="cartella contenente i video sorgente")
     parser.add_argument("--output", type=Path,
-                        default=Path("zapping_pozzo.mp4"),
+                        default=Path("vidOZapper.mp4"),
                         help="file MP4 di output")
 
     g = parser.add_argument_group("selezione dei segmenti")
@@ -1580,9 +1580,9 @@ def run_tube_mode(args: argparse.Namespace, infos: list[MediaInfo],
     if args.temp_dir:
         base = Path(args.temp_dir).expanduser()
         base.mkdir(parents=True, exist_ok=True)
-        work = Path(tempfile.mkdtemp(prefix="zapping_pozzo_", dir=str(base)))
+        work = Path(tempfile.mkdtemp(prefix="vidOZapper_", dir=str(base)))
     else:
-        work = Path(tempfile.mkdtemp(prefix="zapping_pozzo_"))
+        work = Path(tempfile.mkdtemp(prefix="vidOZapper_"))
     log(f"cartella temporanea: {work}")
 
     success = False
@@ -1624,7 +1624,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     validate_args(parser, args)
     started = time.time()
 
-    log(f"zapping_pozzo -- FFglitch {FFGLITCH_VERSION}")
+    log(f"vidOZapper -- FFglitch {FFGLITCH_VERSION}")
     log(f"python {platform.python_version()} su {platform.platform()}")
 
     input_dir = args.input_dir.expanduser().resolve()
@@ -1658,9 +1658,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if args.temp_dir:
         base = Path(args.temp_dir).expanduser()
         base.mkdir(parents=True, exist_ok=True)
-        work = Path(tempfile.mkdtemp(prefix="zapping_pozzo_", dir=str(base)))
+        work = Path(tempfile.mkdtemp(prefix="vidOZapper_", dir=str(base)))
     else:
-        work = Path(tempfile.mkdtemp(prefix="zapping_pozzo_"))
+        work = Path(tempfile.mkdtemp(prefix="vidOZapper_"))
     log(f"cartella temporanea: {work}")
 
     success = False

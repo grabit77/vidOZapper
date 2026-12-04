@@ -1,4 +1,4 @@
-"""Pannello web locale per lanciare zapping_pozzo.
+"""Pannello web locale per lanciare vidOZapper.
 
 Avvio:
     python web.py
@@ -260,7 +260,7 @@ def _default_input() -> str:
 def _render_index() -> bytes:
     page = (WEB_DIR / "index.html").read_text(encoding="utf-8")
     page = page.replace("__DEFAULT_INPUT__", html.escape(_default_input()))
-    page = page.replace("__DEFAULT_OUTPUT__", "zapping_pozzo.mp4")
+    page = page.replace("__DEFAULT_OUTPUT__", "vidOZapper.mp4")
     return page.encode("utf-8")
 
 
@@ -387,7 +387,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Pannello web locale per zapping_pozzo.")
+        description="Pannello web locale per vidOZapper.")
     parser.add_argument("--host", default=HOST,
                         help=f"indirizzo di ascolto (default: {HOST})")
     parser.add_argument("--port", type=int, default=PORT,

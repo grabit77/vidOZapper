@@ -1,7 +1,7 @@
-# zapping_pozzo
+# vidOZapper
 
-Genera un video **"zapping nel pozzo infinito"** a partire da una cartella di
-video: prende segmenti casuali, li incolla in un unico flusso video senza nuovi
+**vidOZapper** genera un video **"zapping nel pozzo infinito"** a partire da una
+cartella di video: prende segmenti casuali, li incolla in un unico flusso video senza nuovi
 I-frame e deforma i motion vector in modo radiale con **FFglitch**, così i
 canali si sciolgono l'uno nell'altro mentre la scena sembra cadere dentro un
 pozzo/tunnel senza fondo.
@@ -26,7 +26,7 @@ L'interfaccia web è un pannello locale: gira solo sul tuo computer, non carica
 niente online e traduce i controlli semplici nei parametri della CLI.
 
 ```bash
-cd zapping_pozzo
+cd vidOZapper
 
 # solo la prima volta (serve per l'effetto tunnel)
 pip install -r requirements.txt
@@ -43,24 +43,24 @@ Poi apri <http://127.0.0.1:8765>.
 - Il log a destra mostra l'avanzamento e gli eventuali errori.
 - Per usare un'altra porta: `python web.py --port 8766`.
 
-Se hai già i video in `zapping_pozzo/videos/`, il pannello la propone da solo.
+Se hai già i video in `vidOZapper/videos/`, il pannello la propone da solo.
 Altrimenti indica il percorso della cartella che li contiene.
 
 ### Da terminale
 
 ```bash
-cd zapping_pozzo
+cd vidOZapper
 
 # i video sorgente sono nella cartella superiore (questo esempio)
 python main.py --input-dir ".." --min-sec 20 --max-sec 40 \
-    --output zapping_pozzo.mp4
+    --output vidOZapper.mp4
 ```
 
-Se invece metti i video in `zapping_pozzo/videos/`:
+Se invece metti i video in `vidOZapper/videos/`:
 
 ```bash
 python main.py --input-dir ./videos --min-sec 20 --max-sec 40 \
-    --output zapping_pozzo.mp4
+    --output vidOZapper.mp4
 ```
 
 Prima di renderizzare puoi controllare piano e comandi con:
@@ -80,7 +80,7 @@ python main.py --input-dir ./videos \
     --min-sec 33 --max-sec 33 --target-sec 120 --exact-target \
     --unique-sources --effect morph --direction forward \
     --crossfade 1.5 --zoom 1.5 \
-    --output zapping_pozzo_morph.mp4
+    --output vidOZapper_morph.mp4
 ```
 
 ### Tubo circolare con i video sulle pareti
@@ -92,7 +92,7 @@ scompaiono ai bordi, mentre al centro se ne formano di nuovi:
 ```bash
 python main.py --input-dir ./videos --target-sec 120 \
     --effect tube --seed 33 \
-    --output zapping_pozzo_tube.mp4
+    --output vidOZapper_tube.mp4
 ```
 
 Al primo avvio, se `ffedit`/`ffgac` non sono nel `PATH`, vengono scaricati
@@ -188,7 +188,7 @@ video sorgente (N file, formati diversi)
        niente macroblocchi intra nei P-frame (+nopimb, salvo --allow-p-intra)
         │
         ▼
-[4] ffedit + scripts/zapping_pozzo.js:
+[4] ffedit + scripts/vidOZapper.js:
        i motion vector forward vengono riscritti in direzione radiale
        dal punto di fuga, con scia ("drag") configurabile
         │
@@ -396,7 +396,7 @@ Con `--effect tube` non vengono usati `--min-sec`, `--max-sec`,
 
 ```
 --input-dir DIR          cartella dei video sorgente (obbligatorio)
---output FILE.mp4        output (default: zapping_pozzo.mp4)
+--output FILE.mp4        output (default: vidOZapper.mp4)
 --min-sec / --max-sec    durata min/max di ogni segmento (default 20 / 40)
 --target-sec             durata totale desiderata (default 180; 0 = un segmento)
 --exact-target           ritaglia l'ultimo segmento per una durata esatta
@@ -608,7 +608,7 @@ Esempio: 2 minuti con cambio canale ogni 33 secondi e sorgenti tutte diverse:
 python main.py --input-dir ./videos \
     --min-sec 33 --max-sec 33 --target-sec 120 --exact-target \
     --unique-sources --direction forward \
-    --output zapping_pozzo_2min.mp4
+    --output vidOZapper_2min.mp4
 ```
 
 ---
@@ -661,7 +661,7 @@ python main.py --input-dir ./videos --keep-temp --temp-dir ./tmp_render
 ## Struttura del progetto
 
 ```
-zapping_pozzo/
+vidOZapper/
 ├── main.py                     CLI e pipeline completa
 ├── tube.py                     renderer dell'effetto tubo (numpy + OpenCV)
 ├── web.py                      server del pannello web locale
@@ -670,16 +670,16 @@ zapping_pozzo/
 │   ├── style.css               grafica responsive
 │   └── app.js                  lingua IT/EN, controlli e log live
 ├── scripts/
-│   └── zapping_pozzo.js        script FFglitch/ffedit dei motion vector
+│   └── vidOZapper.js        script FFglitch/ffedit dei motion vector
 ├── tools/
 │   └── ffglitch/               ffedit, ffgac, fflive, qjs (auto-scaricati)
 ├── requirements.txt            numpy e opencv-python per il tunnel
 ├── README.md
 ├── .gitignore                  esclude video, output e binari locali
-└── zapping_pozzo.mp4           output di esempio (se generato)
+└── vidOZapper.mp4           output di esempio (se generato)
 ```
 
-`scripts/zapping_pozzo.js` riceve i parametri da `ffedit -sp`. Poiché il parser
+`scripts/vidOZapper.js` riceve i parametri da `ffedit -sp`. Poiché il parser
 di `ffedit 0.10.x` accetta **solo numeri interi** (niente decimali), il Python
 passa i valori moltiplicati per 100/1000 e lo script li riporta alla scala
 reale (`radial_x100`, `center_x_pct`, ecc.). Non è necessario modificarli a
@@ -706,7 +706,7 @@ Lo stream intermedio contiene keyframe di scena. Di solito non accade con
 
 **`ffedit non ha prodotto glitched.avi`**
 Controlla che `tools/ffglitch/` contenga `ffedit` e che lo script
-`scripts/zapping_pozzo.js` esista. Con `--verbose` vedi il comando completo e
+`scripts/vidOZapper.js` esista. Con `--verbose` vedi il comando completo e
 l'output.
 
 **L'audio è leggermente fuori sync**
@@ -745,23 +745,23 @@ Il repository deve contenere solo codice e documentazione. Video, output,
 anteprime, archivi e binari di FFglitch sono già esclusi da `.gitignore`.
 
 ```bash
-cd zapping_pozzo
+cd vidOZapper
 
 git init
 git add .
 git status
-git commit -m "Initial commit: zapping_pozzo"
+git commit -m "Initial commit: vidOZapper"
 git branch -M main
 
 # crea prima un repository vuoto su github.com, poi:
-git remote add origin https://github.com/TUO-UTENTE/zapping_pozzo.git
+git remote add origin https://github.com/TUO-UTENTE/vidOZapper.git
 git push -u origin main
 ```
 
 Se il repository esiste già e vuoi usare SSH:
 
 ```bash
-git remote add origin git@github.com:TUO-UTENTE/zapping_pozzo.git
+git remote add origin git@github.com:TUO-UTENTE/vidOZapper.git
 git push -u origin main
 ```
 

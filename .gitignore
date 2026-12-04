@@ -19,7 +19,7 @@
 *.rar
 
 # Anteprime generate e log
-zapping_pozzo_tube_anteprima.png
+vidOZapper_tube_anteprima.png
 *.log
 
 # Cartelle sorgente usate per le prove locali
