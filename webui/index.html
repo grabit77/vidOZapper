@@ -120,29 +120,77 @@
         <div class="step-head">
           <span class="step-no">3</span>
           <div>
-            <h2 data-i18n="step3_title">Durata e ritmo</h2>
-            <p class="hint" data-i18n="step3_hint">Scegli quanto deve durare il video e quanto veloce deve scorrere.</p>
+            <h2 data-i18n="step3_title">Durata e montaggio</h2>
+            <p class="hint" data-i18n="step3_hint">Qui decidi quanto dura il video e come vengono scelte e montate le scene.</p>
           </div>
         </div>
-        <div class="fields">
+        <div class="fields three">
           <div class="field">
             <label class="label" for="duration_min" data-i18n="label_duration">Quanto deve durare</label>
             <div class="input-unit">
-              <input id="duration_min" name="duration_min" type="number" min="0.1" max="180" step="0.5" value="2" required>
+              <input id="duration_min" name="duration_min" type="number" min="0.1" max="600" step="0.5" value="2" required>
               <span data-i18n="unit_minutes">minuti</span>
             </div>
           </div>
           <label class="field">
-            <span class="label" data-i18n="label_pace">Ritmo</span>
-            <select name="pace">
-              <option value="slow" data-i18n="pace_slow">Lento e ipnotico</option>
-              <option value="normal" selected data-i18n="pace_normal">Equilibrato</option>
-              <option value="fast" data-i18n="pace_fast">Veloce e caotico</option>
+            <span class="label" data-i18n="label_min_sec">Durata minima di una scena</span>
+            <input name="min_sec" type="number" min="0.2" max="600" step="0.1" value="8">
+            <small class="help" data-i18n="min_sec_hint">In secondi. Vale per ogni pezzo preso dai video.</small>
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="label_max_sec">Durata massima di una scena</span>
+            <input name="max_sec" type="number" min="0.2" max="600" step="0.1" value="16">
+            <small class="help" data-i18n="max_sec_hint">In secondi. Deve essere almeno quanto il minimo.</small>
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="label_black_gap">Stacco nero tra le scene</span>
+            <input name="black_gap" type="number" min="0" max="30" step="0.1" value="0">
+            <small class="help" data-i18n="black_gap_hint">Secondi di nero o statico. 0 = nessuno stacco.</small>
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="label_gap_static_volume">Volume dello statico</span>
+            <input name="gap_static_volume" type="number" min="0" max="1" step="0.05" value="0.25">
+            <small class="help" data-i18n="gap_static_volume_hint">Da 0 a 1, usato solo con lo statico attivo.</small>
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="label_seed">Stesso risultato ogni volta</span>
+            <input name="seed" type="number" step="1" placeholder="numero opzionale">
+            <small class="help" data-i18n="seed_hint">Lascia vuoto per un montaggio casuale. Lo stesso numero ripete lo stesso montaggio.</small>
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="label_direction">Direzione</span>
+            <select name="direction">
+              <option value="forward" selected data-i18n="direction_forward">Scendi nel tunnel</option>
+              <option value="backward" data-i18n="direction_backward">Risali verso l'uscita</option>
             </select>
+          </label>
+          <label class="switch">
+            <input type="checkbox" name="exact_target" checked>
+            <span class="switch-ui" aria-hidden="true"></span>
+            <span class="switch-copy">
+              <strong data-i18n="label_exact_target">Durata esatta</strong>
+              <small data-i18n="exact_target_hint">Taglia l'ultima scena per arrivare al minuto preciso.</small>
+            </span>
+          </label>
+          <label class="switch">
+            <input type="checkbox" name="unique_sources">
+            <span class="switch-ui" aria-hidden="true"></span>
+            <span class="switch-copy">
+              <strong data-i18n="label_unique_sources">Usa ogni video una volta</strong>
+              <small data-i18n="unique_sources_hint">Prima di ripetere una sorgente, le usa tutte.</small>
+            </span>
+          </label>
+          <label class="switch">
+            <input type="checkbox" name="gap_static">
+            <span class="switch-ui" aria-hidden="true"></span>
+            <span class="switch-copy">
+              <strong data-i18n="label_gap_static">Statico TV negli stacchi</strong>
+              <small data-i18n="gap_static_hint">Sostituisce il nero con la neve televisiva.</small>
+            </span>
           </label>
         </div>
         <div class="chips">
-          <span data-i18n="chips_label">Scorciatoie:</span>
+          <span data-i18n="chips_label">Scorciatoie durata:</span>
           <button type="button" data-min="0.5">30 s</button>
           <button type="button" data-min="1">1 min</button>
           <button type="button" data-min="3">3 min</button>
@@ -158,16 +206,53 @@
             <p class="hint" data-i18n="step4_hint">Più qualità significa un video più nitido, ma anche più tempo per crearlo.</p>
           </div>
         </div>
-        <div class="fields">
+        <div class="fields three">
           <label class="field">
-            <span class="label" data-i18n="label_quality">Qualità</span>
-            <select name="quality">
-              <option value="draft" data-i18n="quality_draft">Bozza veloce (640p)</option>
-              <option value="normal" selected data-i18n="quality_normal">Buona (720p)</option>
-              <option value="high" data-i18n="quality_high">Alta (1080p, più lenta)</option>
+            <span class="label" data-i18n="label_width">Larghezza (pixel)</span>
+            <input name="width" type="number" min="128" max="7680" step="2" value="1280" required>
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="label_height">Altezza (pixel)</span>
+            <input name="height" type="number" min="128" max="4320" step="2" value="720" required>
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="label_fps">Fotogrammi al secondo</span>
+            <select name="fps">
+              <option value="25" selected>25</option>
+              <option value="30">30</option>
             </select>
           </label>
-          <label class="switch">
+          <label class="field">
+            <span class="label" data-i18n="label_crf">Nitidezza H.264 (CRF)</span>
+            <input name="crf" type="number" min="0" max="51" step="1" value="20">
+            <small class="help" data-i18n="crf_hint">Più basso = più nitido e più pesante. 18–23 è un buon intervallo.</small>
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="label_preset">Velocità di codifica</span>
+            <select name="preset">
+              <option value="ultrafast">ultrafast</option>
+              <option value="superfast">superfast</option>
+              <option value="veryfast" selected>veryfast</option>
+              <option value="faster">faster</option>
+              <option value="fast">fast</option>
+              <option value="medium">medium</option>
+              <option value="slow">slow</option>
+              <option value="slower">slower</option>
+              <option value="veryslow">veryslow</option>
+              <option value="placebo">placebo</option>
+            </select>
+            <small class="help" data-i18n="preset_hint">Più lento = file più piccolo a parità di qualità.</small>
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="label_audio_bitrate">Qualità audio</span>
+            <select name="audio_bitrate">
+              <option value="128k">128 kbps</option>
+              <option value="192k" selected>192 kbps</option>
+              <option value="256k">256 kbps</option>
+              <option value="320k">320 kbps</option>
+            </select>
+          </label>
+          <label class="switch wide">
             <input type="checkbox" name="audio" checked>
             <span class="switch-ui" aria-hidden="true"></span>
             <span class="switch-copy">
@@ -178,68 +263,286 @@
         </div>
       </section>
 
+      <section class="card effect-panel" data-effect-block="tube">
+        <div class="step-head">
+          <span class="step-no">T</span>
+          <div>
+            <h2 data-i18n="tube_title">Controlli del tunnel</h2>
+            <p class="hint" data-i18n="tube_hint">Ogni valore cambia un aspetto preciso del tunnel. I default sono già equilibrati.</p>
+          </div>
+        </div>
+        <div class="fields three">
+          <label class="field">
+            <span class="label" data-i18n="tube_speed">Velocità di caduta</span>
+            <input name="tube_speed" type="number" min="0.01" max="5" step="0.01" value="0.5">
+            <small class="help" data-i18n="tube_speed_hint">Raggi del tubo al secondo.</small>
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="tube_band">Altezza degli anelli</span>
+            <input name="tube_band" type="number" min="0.1" max="5" step="0.01" value="1.4">
+            <small class="help" data-i18n="tube_band_hint">In raggi del tubo.</small>
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="tube_gap">Spazio tra gli anelli</span>
+            <input name="tube_gap" type="number" min="0" max="2" step="0.01" value="0.25">
+            <small class="help" data-i18n="tube_gap_hint">Frazione dell'altezza dell'anello.</small>
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="tube_fov">Campo visivo</span>
+            <input name="tube_fov" type="number" min="20" max="150" step="1" value="75">
+            <small class="help" data-i18n="tube_fov_hint">Gradi verticali: più alto = più campo visivo.</small>
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="tube_copies">Copie attorno al tubo</span>
+            <input name="tube_copies" type="number" min="1" max="8" step="1" value="2">
+            <small class="help" data-i18n="tube_copies_hint">2 crea un tubo specchiato senza cuciture.</small>
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="tube_tilt">Inclinazione camera</span>
+            <input name="tube_tilt" type="number" min="0" max="30" step="0.5" value="18">
+            <small class="help" data-i18n="tube_tilt_hint">Gradi su/giù. 0 = sempre dritta.</small>
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="tube_turn">Rotazione camera</span>
+            <input name="tube_turn" type="number" min="0" max="60" step="0.5" value="25">
+            <small class="help" data-i18n="tube_turn_hint">Gradi a destra/sinistra.</small>
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="tube_spin">Rollio continuo</span>
+            <input name="tube_spin" type="number" min="-90" max="90" step="0.5" value="4">
+            <small class="help" data-i18n="tube_spin_hint">Gradi al secondo. Negativo gira dall'altro lato.</small>
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="tube_roll_wobble">Oscillazione del rollio</span>
+            <input name="tube_roll_wobble" type="number" min="0" max="45" step="0.5" value="6">
+            <small class="help" data-i18n="tube_roll_wobble_hint">Gradi di oscillazione lenta.</small>
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="tube_fog">Nebbia</span>
+            <input name="tube_fog" type="number" min="0.5" max="30" step="0.5" value="6">
+            <small class="help" data-i18n="tube_fog_hint">Distanza in raggi: più alta = tunnel più limpido.</small>
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="tube_static">Statico in fondo</span>
+            <input name="tube_static" type="number" min="0" max="30" step="0.5" value="6">
+            <small class="help" data-i18n="tube_static_hint">Distanza in raggi. 0 = nessuno statico.</small>
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="tube_audio_window">Sovrapposizione audio</span>
+            <input name="tube_audio_window" type="number" min="0.5" max="60" step="0.5" value="10">
+            <small class="help" data-i18n="tube_audio_window_hint">Secondi di dissolvenza tra i suoni.</small>
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="tube_texture">Dimensione texture</span>
+            <input name="tube_texture" type="number" min="128" max="1920" step="32" value="640">
+            <small class="help" data-i18n="tube_texture_hint">Larghezza in pixel delle immagini sugli anelli.</small>
+          </label>
+        </div>
+      </section>
+
+      <section class="card effect-panel" data-effect-block="glitch">
+        <div class="step-head">
+          <span class="step-no">G</span>
+          <div>
+            <h2 data-i18n="glitch_title">Controlli dello scioglimento</h2>
+            <p class="hint" data-i18n="glitch_hint">Qui puoi regolare con precisione come si deforma il movimento delle immagini.</p>
+          </div>
+        </div>
+        <div class="fields three">
+          <label class="field">
+            <span class="label" data-i18n="radial">Spinta radiale</span>
+            <input name="radial" type="number" min="0" max="64" step="0.5" value="9">
+            <small class="help" data-i18n="radial_hint">Pixel per fotogramma: velocità dello zoom.</small>
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="drift">Spinta in avanti</span>
+            <input name="drift" type="number" min="0" max="32" step="0.1" value="2.5">
+            <small class="help" data-i18n="drift_hint">Riempie il centro del pozzo.</small>
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="glitch_mix">Intensità glitch</span>
+            <input name="glitch_mix" type="number" min="0" max="1" step="0.05" value="1">
+            <small class="help" data-i18n="glitch_mix_hint">0 = movimento originale, 1 = effetto pieno.</small>
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="center_x">Punto di fuga X</span>
+            <input name="center_x" type="number" min="0" max="1" step="0.01" value="0.5">
+            <small class="help" data-i18n="center_hint">0 = sinistra, 0,5 = centro, 1 = destra.</small>
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="center_y">Punto di fuga Y</span>
+            <input name="center_y" type="number" min="0" max="1" step="0.01" value="0.5">
+            <small class="help" data-i18n="center_y_hint">0 = alto, 0,5 = centro, 1 = basso.</small>
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="carry">Movimento originale</span>
+            <input name="carry" type="number" min="0" max="2" step="0.05" value="0.2">
+            <small class="help" data-i18n="carry_hint">0 = solo effetto, 2 = molto movimento originale.</small>
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="drag">Scia temporale</span>
+            <input name="drag" type="number" min="0" max="0.98" step="0.01" value="0.45">
+            <small class="help" data-i18n="drag_hint">Quanto resta il movimento dei frame precedenti.</small>
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="drag_decay">Decadimento scia</span>
+            <input name="drag_decay" type="number" min="0" max="1" step="0.01" value="0.82">
+            <small class="help" data-i18n="drag_decay_hint">Quanto in fretta la scia svanisce.</small>
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="power">Curva di profondità</span>
+            <input name="power" type="number" min="0.1" max="4" step="0.05" value="1">
+            <small class="help" data-i18n="power_hint">Sopra 1 concentra la spinta sui bordi.</small>
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="wobble">Oscillazione punto di fuga</span>
+            <input name="wobble" type="number" min="0" max="1" step="0.05" value="0">
+            <small class="help" data-i18n="wobble_hint">0 = fermo, 1 = molto oscillante.</small>
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="wobble_speed">Velocità oscillazione</span>
+            <input name="wobble_speed" type="number" min="0" max="0.5" step="0.01" value="0.05">
+            <small class="help" data-i18n="wobble_speed_hint">Radianti per fotogramma.</small>
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="max_mv">Limite di movimento</span>
+            <input name="max_mv" type="number" min="4" max="256" step="1" value="48">
+            <small class="help" data-i18n="max_mv_hint">Pixel massimi di spostamento per sicurezza.</small>
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="reset_every">Azzera scia ogni N frame</span>
+            <input name="reset_every" type="number" min="0" max="600" step="1" value="0">
+            <small class="help" data-i18n="reset_every_hint">0 = mai.</small>
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="codec">Formato intermedio</span>
+            <select name="codec">
+              <option value="mpeg4" selected>mpeg4</option>
+              <option value="mpeg2video">mpeg2video</option>
+            </select>
+            <small class="help" data-i18n="codec_hint">Formato usato prima dell'esportazione finale.</small>
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="qscale">Qualità intermedia</span>
+            <input name="qscale" type="number" min="1" max="31" step="1" value="2">
+            <small class="help" data-i18n="qscale_hint">1 = migliore, 31 = peggiore.</small>
+          </label>
+          <label class="switch wide">
+            <input type="checkbox" name="allow_p_intra">
+            <span class="switch-ui" aria-hidden="true"></span>
+            <span class="switch-copy">
+              <strong data-i18n="allow_p_intra">Scene più leggibili</strong>
+              <small data-i18n="allow_p_intra_hint">Consente blocchi intra nei P-frame: meno datamosh.</small>
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <section class="card effect-panel" data-effect-block="morph">
+        <div class="step-head">
+          <span class="step-no">M</span>
+          <div>
+            <h2 data-i18n="morph_title">Controlli della caduta morbida</h2>
+            <p class="hint" data-i18n="morph_hint">Dissolvenze e zoom: qui puoi dosarli esattamente.</p>
+          </div>
+        </div>
+        <div class="fields three">
+          <label class="field">
+            <span class="label" data-i18n="crossfade">Durata dissolvenza</span>
+            <input name="crossfade" type="number" min="0" max="10" step="0.1" value="1.2">
+            <small class="help" data-i18n="crossfade_hint">Secondi. 0 = taglio netto.</small>
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="zoom">Zoom massimo</span>
+            <input name="zoom" type="number" min="1" max="4" step="0.05" value="1.5">
+            <small class="help" data-i18n="zoom_hint">1 = nessuno zoom, 4 = molto zoom.</small>
+          </label>
+        </div>
+      </section>
+
       <details class="card extras">
         <summary>
-          <span data-i18n="extras_summary">Impostazioni extra</span>
+          <span data-i18n="extras_summary">Altri controlli</span>
           <span class="chevron" aria-hidden="true"></span>
         </summary>
         <div class="extras-body">
-          <p class="hint" data-i18n="extras_hint">Sono opzionali: se non tocchi niente, il programma sceglie valori sensati.</p>
-          <div class="fields">
+          <p class="hint" data-i18n="extras_hint">Opzionali: durate progressive, percorsi degli strumenti e opzioni di debug.</p>
+          <div class="fields three">
             <label class="field">
-              <span class="label" data-i18n="label_direction">Direzione</span>
-              <select name="direction">
-                <option value="forward" selected data-i18n="direction_forward">Scendi nel tunnel</option>
-                <option value="backward" data-i18n="direction_backward">Risali verso l'uscita</option>
-              </select>
+              <span class="label" data-i18n="label_min_sec_inizio">Scena iniziale: minimo (s)</span>
+              <input name="min_sec_inizio" type="number" min="0.2" max="600" step="0.1" placeholder="auto">
             </label>
             <label class="field">
-              <span class="label" data-i18n="label_seed">Stesso risultato ogni volta</span>
-              <input name="seed" type="number" step="1" placeholder="numero opzionale">
-              <small class="help" data-i18n="seed_hint">Lascia vuoto per un montaggio casuale. Lo stesso numero ripete lo stesso montaggio.</small>
+              <span class="label" data-i18n="label_max_sec_inizio">Scena iniziale: massimo (s)</span>
+              <input name="max_sec_inizio" type="number" min="0.2" max="600" step="0.1" placeholder="auto">
             </label>
-
-            <label class="field effect-only" data-effect-block="tube">
-              <span class="label" data-i18n="label_motion">Movimento della camera</span>
-              <select name="motion">
-                <option value="calm" data-i18n="motion_calm">Tranquillo</option>
-                <option value="normal" selected data-i18n="motion_normal">Equilibrato</option>
-                <option value="lively" data-i18n="motion_lively">Molto movimentato</option>
-              </select>
+            <label class="field">
+              <span class="label" data-i18n="label_min_sec_fine">Scena finale: minimo (s)</span>
+              <input name="min_sec_fine" type="number" min="0.2" max="600" step="0.1" placeholder="auto">
             </label>
-            <label class="field effect-only" data-effect-block="tube">
-              <span class="label" data-i18n="label_depth">Profondità del tunnel</span>
-              <select name="depth">
-                <option value="short" data-i18n="depth_short">Corto</option>
-                <option value="normal" selected data-i18n="depth_normal">Normale</option>
-                <option value="deep" data-i18n="depth_deep">Profondo</option>
-              </select>
+            <label class="field">
+              <span class="label" data-i18n="label_max_sec_fine">Scena finale: massimo (s)</span>
+              <input name="max_sec_fine" type="number" min="0.2" max="600" step="0.1" placeholder="auto">
             </label>
-
-            <label class="field effect-only" data-effect-block="glitch">
-              <span class="label" data-i18n="label_strength">Forza dello scioglimento</span>
-              <select name="strength">
-                <option value="light" data-i18n="strength_light">Leggero</option>
-                <option value="normal" selected data-i18n="strength_normal">Normale</option>
-                <option value="strong" data-i18n="strength_strong">Estremo</option>
-              </select>
+          </div>
+          <p class="hint small" data-i18n="ramp_hint">Se compili queste durate, le scene cambiano gradualmente dall'inizio alla fine.</p>
+          <div class="fields three">
+            <label class="field">
+              <span class="label" data-i18n="label_ffglitch_dir">Cartella FFglitch</span>
+              <input name="ffglitch_dir" spellcheck="false" placeholder="auto">
             </label>
-
-            <label class="field effect-only" data-effect-block="morph">
-              <span class="label" data-i18n="label_zoom">Quanto zoom</span>
-              <select name="zoom_amount">
-                <option value="soft" data-i18n="zoom_soft">Poco</option>
-                <option value="normal" selected data-i18n="zoom_normal">Normale</option>
-                <option value="strong" data-i18n="zoom_strong">Molto</option>
-              </select>
+            <label class="field">
+              <span class="label" data-i18n="label_ffmpeg">Percorso ffmpeg</span>
+              <input name="ffmpeg" spellcheck="false" placeholder="auto">
             </label>
-
-            <label class="switch wide">
+            <label class="field">
+              <span class="label" data-i18n="label_ffprobe">Percorso ffprobe</span>
+              <input name="ffprobe" spellcheck="false" placeholder="auto">
+            </label>
+            <label class="field">
+              <span class="label" data-i18n="label_temp_dir">Cartella temporanea</span>
+              <input name="temp_dir" spellcheck="false" placeholder="auto">
+            </label>
+          </div>
+          <div class="fields three">
+            <label class="switch">
+              <input type="checkbox" name="no_download">
+              <span class="switch-ui" aria-hidden="true"></span>
+              <span class="switch-copy">
+                <strong data-i18n="label_no_download">Non scaricare FFglitch</strong>
+                <small data-i18n="no_download_hint">Usa solo i binari già presenti.</small>
+              </span>
+            </label>
+            <label class="switch">
+              <input type="checkbox" name="keep_temp">
+              <span class="switch-ui" aria-hidden="true"></span>
+              <span class="switch-copy">
+                <strong data-i18n="label_keep_temp">Tieni i file temporanei</strong>
+                <small data-i18n="keep_temp_hint">Non cancellare i passaggi intermedi.</small>
+              </span>
+            </label>
+            <label class="switch">
+              <input type="checkbox" name="allow_keyframes">
+              <span class="switch-ui" aria-hidden="true"></span>
+              <span class="switch-copy">
+                <strong data-i18n="label_allow_keyframes">Accetta più keyframe</strong>
+                <small data-i18n="allow_keyframes_hint">Meno datamosh, transizioni più pulite.</small>
+              </span>
+            </label>
+            <label class="switch">
+              <input type="checkbox" name="verbose">
+              <span class="switch-ui" aria-hidden="true"></span>
+              <span class="switch-copy">
+                <strong data-i18n="label_verbose">Mostra i comandi</strong>
+                <small data-i18n="verbose_hint">Scrive nel log i comandi eseguiti.</small>
+              </span>
+            </label>
+            <label class="switch">
               <input type="checkbox" name="preview">
               <span class="switch-ui" aria-hidden="true"></span>
               <span class="switch-copy">
                 <strong data-i18n="label_preview">Solo prova</strong>
-                <small data-i18n="preview_hint">Controlla che i file siano leggibili senza creare il video.</small>
+                <small data-i18n="preview_hint">Controlla i file senza creare il video.</small>
               </span>
             </label>
           </div>
@@ -258,9 +561,10 @@
           <div><dt data-i18n="legend_input">Cartella dei video</dt><dd data-i18n="legend_input_desc">La cartella sul tuo computer dove hai messo i filmati di partenza.</dd></div>
           <div><dt data-i18n="legend_effect">Effetto</dt><dd data-i18n="legend_effect_desc">Cosa succede alle immagini: tunnel, dissolvenza o scioglimento.</dd></div>
           <div><dt data-i18n="legend_duration">Durata</dt><dd data-i18n="legend_duration_desc">Quanto sarà lungo il video finale, espresso in minuti.</dd></div>
-          <div><dt data-i18n="legend_pace">Ritmo</dt><dd data-i18n="legend_pace_desc">Quanto in fretta cambiano le scene e quanto veloce scorre la caduta.</dd></div>
-          <div><dt data-i18n="legend_quality">Qualità</dt><dd data-i18n="legend_quality_desc">Più alta = immagini più nitide, ma il computer ci mette più tempo.</dd></div>
+          <div><dt data-i18n="legend_scene">Scene</dt><dd data-i18n="legend_scene_desc">Quanto durano i pezzi presi dai video e come vengono montati.</dd></div>
+          <div><dt data-i18n="legend_quality">Qualità</dt><dd data-i18n="legend_quality_desc">Risoluzione, nitidezza e velocità di codifica del file finale.</dd></div>
           <div><dt data-i18n="legend_audio">Audio</dt><dd data-i18n="legend_audio_desc">Prende i suoni originali e li mescola insieme al video.</dd></div>
+          <div><dt data-i18n="legend_specific">Controlli specifici</dt><dd data-i18n="legend_specific_desc">Ogni effetto mostra i suoi parametri: velocità, camera, geometria, deformazione.</dd></div>
           <div><dt data-i18n="legend_direction">Direzione</dt><dd data-i18n="legend_direction_desc">Scendere nel tunnel oppure risalire verso l'uscita.</dd></div>
           <div><dt data-i18n="legend_seed">Stesso risultato</dt><dd data-i18n="legend_seed_desc">Un numero qualsiasi ripete sempre lo stesso montaggio. Vuoto = casuale.</dd></div>
           <div><dt data-i18n="legend_preview">Solo prova</dt><dd data-i18n="legend_preview_desc">Controlla i file e i comandi senza creare nessun video.</dd></div>

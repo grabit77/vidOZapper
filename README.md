@@ -13,8 +13,9 @@ Il progetto è in **Python** (Python 3.9+; l'effetto tunnel richiede `numpy` e
 - **FFmpeg** (`ffmpeg`, `ffprobe`) per normalizzare i segmenti e fare l'export
   finale H.264.
 
-C'è anche un **pannello web locale** (`python web.py`) con controlli semplici,
-legenda e interfaccia italiano/inglese. I video restano sempre sul tuo computer.
+C'è anche un **pannello web locale** (`python web.py`) con tutti i controlli del
+programma, legenda e interfaccia italiano/inglese. I video restano sempre sul
+tuo computer.
 
 ---
 
@@ -23,7 +24,8 @@ legenda e interfaccia italiano/inglese. I video restano sempre sul tuo computer.
 ### Pannello web (consigliato)
 
 L'interfaccia web è un pannello locale: gira solo sul tuo computer, non carica
-niente online e traduce i controlli semplici nei parametri della CLI.
+niente online. I controlli di base stanno in cima, mentre ogni effetto mostra
+sotto i propri parametri specifici, regolabili uno per uno.
 
 ```bash
 cd vidOZapper
@@ -36,10 +38,12 @@ python web.py
 
 Poi apri <http://127.0.0.1:8765>.
 
-- Scegli la cartella dei video, l'effetto, la durata e il ritmo.
+- Scegli la cartella dei video, l'effetto, la durata, la qualità e il montaggio.
+- Ogni effetto mostra i suoi controlli specifici: velocità, camera, geometria,
+  deformazione, formato intermedio.
 - Il pulsante **IT / EN** cambia lingua a tutta l'interfaccia.
 - La **Legenda** spiega ogni controllo con parole comuni.
-- Le **Impostazioni extra** contengono solo le opzioni davvero utili.
+- Le **Impostazioni extra** contengono durate progressive, percorsi e debug.
 - Il log a destra mostra l'avanzamento e gli eventuali errori.
 - Per usare un'altra porta: `python web.py --port 8766`.
 

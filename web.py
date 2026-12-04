@@ -5,9 +5,9 @@ Avvio:
 
 Poi apri http://127.0.0.1:8765
 
-Il pannello traduce i controlli semplici nei parametri della CLI. I video
-restano sul computer: il server ascolta solo su localhost per impostazione
-predefinita.
+Il pannello espone tutti i parametri della CLI con controlli numerici e
+traduttori IT/EN. I video restano sul computer: il server ascolta solo su
+localhost per impostazione predefinita.
 """
 
 from __future__ import annotations
@@ -33,41 +33,12 @@ MEDIA_EXTS = {
     ".mpg", ".mpeg", ".ts", ".flv", ".wmv",
 }
 
-PACES = {
-    "slow": {"min": 18.0, "max": 30.0, "speed": 0.35},
-    "normal": {"min": 8.0, "max": 16.0, "speed": 0.50},
-    "fast": {"min": 3.0, "max": 7.0, "speed": 0.85},
-}
+X264_PRESETS = (
+    "ultrafast", "superfast", "veryfast", "faster", "fast",
+    "medium", "slow", "slower", "veryslow", "placebo",
+)
 
-QUALITY = {
-    "draft": {"resolution": "854x480", "crf": 24, "preset": "ultrafast", "texture": 480},
-    "normal": {"resolution": "1280x720", "crf": 20, "preset": "veryfast", "texture": 640},
-    "high": {"resolution": "1920x1080", "crf": 17, "preset": "slow", "texture": 960},
-}
-
-MOTION = {
-    "calm": (10.0, 14.0, 2.0, 3.0),
-    "normal": (18.0, 25.0, 4.0, 6.0),
-    "lively": (26.0, 38.0, 7.0, 10.0),
-}
-
-DEPTH = {
-    "short": (3.5, 3.5),
-    "normal": (6.0, 6.0),
-    "deep": (9.0, 9.0),
-}
-
-GLITCH = {
-    "light": (5.0, 1.5, 0.60, 0.15, 0.35),
-    "normal": (9.0, 2.5, 1.00, 0.20, 0.45),
-    "strong": (14.0, 4.0, 1.00, 0.25, 0.60),
-}
-
-ZOOM = {
-    "soft": (1.20, 1.80),
-    "normal": (1.50, 1.20),
-    "strong": (2.20, 0.70),
-}
+AUDIO_BITRATES = ("96k", "128k", "192k", "256k", "320k")
 
 _lock = threading.Lock()
 _proc: subprocess.Popen[str] | None = None
@@ -118,17 +89,44 @@ def _choice(body: dict, key: str, allowed: tuple[str, ...], default: str,
     return value
 
 
-def _number(body: dict, key: str, default: float) -> float:
+def _bool(body: dict, key: str, default: bool = False) -> bool:
+    if key not in body:
+        return default
+    value = body.get(key)
+    if isinstance(value, bool):
+        return value
+    return str(value).strip().lower() in {"1", "true", "on", "yes", "si", "sì"}
+
+
+def _num(body: dict, key: str, default: float,
+         lo: float | None = None, hi: float | None = None,
+         integer: bool = False) -> float:
     raw = body.get(key)
     if raw is None or str(raw).strip() == "":
         return default
     try:
         value = float(str(raw).strip())
     except ValueError as exc:
-        raise WebError("bad_duration" if key == "duration_min" else f"bad_{key}") from exc
-    if not math.isfinite(value) or value <= 0:
-        raise WebError("bad_duration" if key == "duration_min" else f"bad_{key}")
+        raise WebError("bad_value", key) from exc
+    if not math.isfinite(value):
+        raise WebError("bad_value", key)
+    if integer:
+        if value != int(value):
+            raise WebError("bad_value", key)
+        value = int(value)
+    if lo is not None and value < lo:
+        raise WebError("bad_value", key)
+    if hi is not None and value > hi:
+        raise WebError("bad_value", key)
     return value
+
+
+def _opt_num(body: dict, key: str, lo: float | None = None,
+             hi: float | None = None) -> float | None:
+    raw = body.get(key)
+    if raw is None or str(raw).strip() == "":
+        return None
+    return _num(body, key, 0.0, lo=lo, hi=hi)
 
 
 def _argv(body: dict) -> list[str]:
@@ -155,13 +153,7 @@ def _argv(body: dict) -> list[str]:
 
     effect = _choice(body, "effect", ("glitch", "morph", "tube"),
                      "tube", error="bad_effect")
-    duration_min = _number(body, "duration_min", 2.0)
-    if duration_min > 600:
-        raise WebError("bad_duration")
-    pace = _choice(body, "pace", ("slow", "normal", "fast"), "normal",
-                   error="bad_pace")
-    quality = _choice(body, "quality", ("draft", "normal", "high"),
-                      "normal", error="bad_quality")
+    duration_min = _num(body, "duration_min", 2.0, lo=0.01, hi=600.0)
     direction = _choice(body, "direction", ("forward", "backward"),
                         "forward", error="bad_direction")
 
@@ -178,60 +170,130 @@ def _argv(body: dict) -> list[str]:
     flag("effect", effect)
     flag("target-sec", f"{duration_min * 60.0:.3f}")
     flag("direction", direction)
-
-    pace_cfg = PACES[pace]
-    if effect != "tube":
-        flag("min-sec", f"{pace_cfg['min']:.1f}")
-        flag("max-sec", f"{pace_cfg['max']:.1f}")
-        flag("exact-target")
-
     if seed is not None:
         flag("seed", str(seed))
 
-    quality_cfg = QUALITY[quality]
-    flag("resolution", quality_cfg["resolution"])
-    flag("crf", str(quality_cfg["crf"]))
-    flag("preset", quality_cfg["preset"])
+    if effect != "tube":
+        min_sec = _num(body, "min_sec", 8.0, lo=0.1, hi=600.0)
+        max_sec = _num(body, "max_sec", 16.0, lo=0.1, hi=600.0)
+        if min_sec > max_sec:
+            raise WebError("check_segments")
+        flag("min-sec", f"{min_sec:g}")
+        flag("max-sec", f"{max_sec:g}")
+        if _bool(body, "exact_target", True):
+            flag("exact-target")
+
+        for min_key, max_key, min_cli, max_cli in (
+            ("min_sec_inizio", "max_sec_inizio",
+             "min-sec-inizio", "max-sec-inizio"),
+            ("min_sec_fine", "max_sec_fine",
+             "min-sec-fine", "max-sec-fine"),
+        ):
+            low = _opt_num(body, min_key, lo=0.1, hi=600.0)
+            high = _opt_num(body, max_key, lo=0.1, hi=600.0)
+            if low is not None and high is not None and low > high:
+                raise WebError("check_ramp")
+            if low is not None:
+                flag(min_cli, f"{low:g}")
+            if high is not None:
+                flag(max_cli, f"{high:g}")
+
+    if _bool(body, "unique_sources"):
+        flag("unique-sources")
+
+    black_gap = _num(body, "black_gap", 0.0, lo=0.0, hi=60.0)
+    if black_gap > 0:
+        flag("black-gap", f"{black_gap:g}")
+    if _bool(body, "gap_static"):
+        flag("gap-static")
+    flag("gap-static-volume",
+         f"{_num(body, 'gap_static_volume', 0.25, lo=0.0, hi=1.0):g}")
+
+    width = int(_num(body, "width", 1280, lo=128, hi=7680, integer=True))
+    height = int(_num(body, "height", 720, lo=128, hi=4320, integer=True))
+    if width % 2 or height % 2:
+        raise WebError("bad_resolution")
+    flag("resolution", f"{width}x{height}")
+
+    fps = int(_num(body, "fps", 25, integer=True))
+    if fps not in (25, 30):
+        raise WebError("bad_fps")
+    flag("fps", str(fps))
+
+    flag("crf", f"{_num(body, 'crf', 20.0, lo=0.0, hi=51.0):g}")
+    flag("preset", _choice(body, "preset", X264_PRESETS, "veryfast",
+                           error="bad_value"))
+    flag("audio-bitrate", _choice(body, "audio_bitrate", AUDIO_BITRATES,
+                                  "192k", error="bad_value"))
 
     if effect == "tube":
-        motion = _choice(body, "motion", ("calm", "normal", "lively"),
-                         "normal", error="bad_motion")
-        depth = _choice(body, "depth", ("short", "normal", "deep"),
-                        "normal", error="bad_depth")
-        tilt, turn, spin, wobble = MOTION[motion]
-        fog, static = DEPTH[depth]
-        flag("tube-speed", f"{pace_cfg['speed']:.2f}")
-        flag("tube-band", "1.4")
-        flag("tube-gap", "0.25")
-        flag("tube-fov", "75")
-        flag("tube-copies", "2")
-        flag("tube-tilt", f"{tilt:g}")
-        flag("tube-turn", f"{turn:g}")
-        flag("tube-spin", f"{spin:g}")
-        flag("tube-roll-wobble", f"{wobble:g}")
-        flag("tube-fog", f"{fog:g}")
-        flag("tube-static", f"{static:g}")
-        flag("tube-audio-window", "10")
-        flag("tube-texture", str(quality_cfg["texture"]))
+        tube_values = (
+            ("tube_speed", "tube-speed", 0.5, 0.01, 10.0, False),
+            ("tube_band", "tube-band", 1.4, 0.1, 10.0, False),
+            ("tube_gap", "tube-gap", 0.25, 0.0, 5.0, False),
+            ("tube_fov", "tube-fov", 75.0, 20.0, 150.0, False),
+            ("tube_copies", "tube-copies", 2, 1, 8, True),
+            ("tube_tilt", "tube-tilt", 18.0, 0.0, 30.0, False),
+            ("tube_turn", "tube-turn", 25.0, 0.0, 60.0, False),
+            ("tube_spin", "tube-spin", 4.0, -180.0, 180.0, False),
+            ("tube_roll_wobble", "tube-roll-wobble", 6.0, 0.0, 45.0, False),
+            ("tube_fog", "tube-fog", 6.0, 0.1, 60.0, False),
+            ("tube_static", "tube-static", 6.0, 0.0, 30.0, False),
+            ("tube_audio_window", "tube-audio-window", 10.0, 0.1, 120.0, False),
+            ("tube_texture", "tube-texture", 640, 128, 3840, True),
+        )
+        for key, cli, default, low, high, whole in tube_values:
+            value = _num(body, key, default, lo=low, hi=high, integer=whole)
+            flag(cli, str(value) if whole else f"{value:g}")
     elif effect == "glitch":
-        strength = _choice(body, "strength", ("light", "normal", "strong"),
-                           "normal", error="bad_strength")
-        radial, drift, mix, carry, drag = GLITCH[strength]
-        flag("radial", f"{radial:g}")
-        flag("drift", f"{drift:g}")
-        flag("glitch-mix", f"{mix:g}")
-        flag("carry", f"{carry:g}")
-        flag("drag", f"{drag:g}")
+        glitch_values = (
+            ("radial", "radial", 9.0, 0.0, 128.0, False),
+            ("drift", "drift", 2.5, 0.0, 64.0, False),
+            ("glitch_mix", "glitch-mix", 1.0, 0.0, 1.0, False),
+            ("center_x", "center-x", 0.5, 0.0, 1.0, False),
+            ("center_y", "center-y", 0.5, 0.0, 1.0, False),
+            ("carry", "carry", 0.2, 0.0, 2.0, False),
+            ("drag", "drag", 0.45, 0.0, 0.98, False),
+            ("drag_decay", "drag-decay", 0.82, 0.0, 1.0, False),
+            ("power", "power", 1.0, 0.01, 8.0, False),
+            ("wobble", "wobble", 0.0, 0.0, 1.0, False),
+            ("wobble_speed", "wobble-speed", 0.05, 0.0, 1.0, False),
+            ("max_mv", "max-mv", 48.0, 1.0, 512.0, False),
+            ("reset_every", "reset-every", 0, 0, 1200, True),
+        )
+        for key, cli, default, low, high, whole in glitch_values:
+            value = _num(body, key, default, lo=low, hi=high, integer=whole)
+            flag(cli, str(value) if whole else f"{value:g}")
+        flag("codec", _choice(body, "codec", ("mpeg4", "mpeg2video"),
+                              "mpeg4", error="bad_value"))
+        flag("qscale", str(int(_num(body, "qscale", 2, lo=1, hi=31,
+                                   integer=True))))
+        if _bool(body, "allow_p_intra"):
+            flag("allow-p-intra")
     else:
-        zoom_amount = _choice(body, "zoom_amount", ("soft", "normal", "strong"),
-                              "normal", error="bad_zoom")
-        zoom, crossfade = ZOOM[zoom_amount]
-        flag("crossfade", f"{crossfade:g}")
-        flag("zoom", f"{zoom:g}")
+        flag("crossfade", f"{_num(body, 'crossfade', 1.2, lo=0.0, hi=30.0):g}")
+        flag("zoom", f"{_num(body, 'zoom', 1.5, lo=1.0, hi=8.0):g}")
 
-    if not bool(body.get("audio", True)):
+    if not _bool(body, "audio", True):
         flag("no-audio")
-    if bool(body.get("preview", False)):
+    if _bool(body, "verbose"):
+        flag("verbose")
+    if _bool(body, "keep_temp"):
+        flag("keep-temp")
+    if _bool(body, "no_download"):
+        flag("no-download")
+    if _bool(body, "allow_keyframes"):
+        flag("allow-keyframes")
+    for key, cli in (
+        ("ffglitch_dir", "ffglitch-dir"),
+        ("ffmpeg", "ffmpeg"),
+        ("ffprobe", "ffprobe"),
+        ("temp_dir", "temp-dir"),
+    ):
+        value = _text(body, key)
+        if value:
+            flag(cli, value)
+    if _bool(body, "preview"):
         flag("dry-run")
     return argv
 
